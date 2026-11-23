@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ============================================================ -->
+  <!-- GTM HEAD PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <script> kontenera Google Tag Managera        -->
+  <!-- ============================================================ -->
+
+  <title>Produkt | Kameleon, sklep zoologiczny</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231F6B45%27/%3E%3Ccircle cx=%2720%27 cy=%2722%27 r=%278%27 fill=%27none%27 stroke=%27%23C8E66B%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bg-paper text-ink antialiased pb-20" data-page-type="product">
+
+  <!-- ============================================================ -->
+  <!-- GTM BODY PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <noscript> kontenera Google Tag Managera      -->
+  <!-- ============================================================ -->
+
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+    <nav class="text-sm text-moss/70" aria-label="Okruszki">
+      <a href="index.html" class="hover:text-leaf">Sklep</a> <span aria-hidden="true">/</span>
+      <span id="crumb-cat">Produkty</span> <span aria-hidden="true">/</span>
+      <span id="crumb-name" class="text-ink"></span>
+    </nav>
+
+    <div id="product-root" class="mt-6"></div>
+
+    <section id="related" class="hidden mt-20">
+      <h2 class="font-display text-3xl font-bold tracking-tight">Może Ci się przydać</h2>
+      <div id="related-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var K = window.Kameleon;
+    var root = document.getElementById('product-root');
+    var key = new URLSearchParams(location.search).get('id');
+    var p = K.getProduct(key);
+
+    K.init({ demoButtons: '<button type="button" id="demo-add" class="rounded-md bg-lime hover:bg-lime-dark text-ink font-semibold px-3 py-1.5 transition">Dodaj 2 szt. do koszyka</button>' });
+
+    if (!p) {
+      root.innerHTML = '<div class="bg-white border border-sand rounded-[24px] p-10 text-center">' +
+        '<h1 class="font-display text-3xl font-bold">Nie ma takiego produktu</h1>' +
+        '<p class="text-moss/75 mt-3">Sprawdź adres albo wróć do listy produktów.</p>' +
+        '<a href="index.html#produkty" class="inline-block mt-6 rounded-full bg-leaf text-white font-semibold px-6 py-3">Wszystkie produkty</a></div>';
+      document.getElementById('demo-add').remove();
+      return;
+    }
+
+    document.title = p.name + ' | Kameleon, sklep zoologiczny';
+    document.getElementById('crumb-cat').textContent = p.category;
+    document.getElementById('crumb-name').textContent = p.name;
+
+    // Kontekst listy, z której przyszedł użytkownik (ustawiany przy select_item).
+    var listCtx = K.session.get('kameleon_list_ctx', null);
+    var listExtra = listCtx ? { item_list_id: listCtx.item_list_id, item_list_name: listCtx.item_list_name } : {};
+    K.session.set('kameleon_list_ctx', null); // jednorazowy: wejście z reklamy nie dziedziczy starej listy
+
+    var saving = p.oldPrice ? K.round(p.oldPrice - p.price) : 0;
+
+    root.innerHTML =
+      '<div class="grid lg:grid-cols-2 gap-8 lg:gap-14 items-start">' +
+        '<div class="relative bg-mint rounded-[32px] overflow-hidden lg:sticky lg:top-24">' +
+          '<img src="' + p.img + '" alt="' + K.esc(p.alt) + '" class="w-full aspect-square object-cover" width="1200" height="1200" fetchpriority="high">' +
+          (p.badge ? '<span class="absolute top-5 left-5 text-sm font-bold rounded-full px-3.5 py-1.5 ' + (p.oldPrice ? 'bg-coral text-white' : 'bg-lime text-ink') + '">' + p.badge + '</span>' : '') +
+        '</div>' +
+        '<div>' +
+          '<p class="text-sm font-semibold text-leaf uppercase tracking-wide">' + K.esc(p.brand) + '</p>' +
+          '<h1 id="product-name" class="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05] mt-2">' + K.esc(p.name) + '</h1>' +
+          '<p class="mt-3 text-sm text-moss/75"><span class="text-leaf">★★★★★</span> 4,8 · 126 opinii · kod produktu ' + p.id + '</p>' +
+          '<div class="mt-6 flex items-end gap-3 flex-wrap">' +
+            '<p id="product-price" class="font-display text-4xl font-bold" data-price="' + p.price + '">' + K.fmt(p.price) + '</p>' +
+            (p.oldPrice ? '<s class="text-lg text-moss/50 mb-1">' + K.fmt(p.oldPrice) + '</s><span class="mb-1.5 bg-coral/10 text-coral text-sm font-bold rounded-full px-3 py-1">oszczędzasz ' + K.fmt(saving) + '</span>' : '') +
+          '</div>' +
+          (p.oldPrice ? '<p class="text-xs text-moss/60 mt-1">Najniższa cena z 30 dni przed obniżką: ' + K.fmt(p.oldPrice) + '</p>' : '') +
+          '<p class="mt-6 text-lg text-moss leading-relaxed">' + K.esc(p.short) + '</p>' +
+          '<p class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-leaf"><span class="w-2 h-2 rounded-full bg-leaf"></span>Dostępny, wyślemy dziś, jeśli zamówisz do 14:00</p>' +
+
+          '<form id="add-to-cart-form" class="mt-6 flex flex-wrap gap-3" novalidate>' +
+            '<div class="flex items-center bg-white border border-sand rounded-2xl">' +
+              '<button type="button" id="qty-minus" class="w-12 h-14 text-xl" aria-label="Mniej">−</button>' +
+              '<input id="qty" name="quantity" type="number" min="1" max="99" value="1" class="w-12 h-14 text-center font-semibold bg-transparent outline-none [appearance:textfield]" aria-label="Ilość">' +
+              '<button type="button" id="qty-plus" class="w-12 h-14 text-xl" aria-label="Więcej">+</button>' +
+            '</div>' +
+            '<button type="submit" id="add-to-cart" class="add-to-cart flex-1 min-w-[200px] rounded-2xl bg-leaf hover:bg-leaf-dark text-white font-bold text-[17px] px-6 transition" data-item-id="' + p.id + '">Dodaj do koszyka</button>' +
+            '<button type="button" id="buy-now" class="w-full rounded-2xl border-2 border-ink hover:bg-ink hover:text-paper font-semibold py-3.5 transition">Kup teraz</button>' +
+          '</form>' +
+
+          '<ul class="mt-8 grid sm:grid-cols-2 gap-2.5 text-[15px]">' +
+            p.features.map(function (f) { return '<li class="flex gap-3 bg-white border border-sand rounded-xl px-4 py-3"><span class="text-leaf font-bold" aria-hidden="true">✓</span>' + K.esc(f) + '</li>'; }).join('') +
+          '</ul>' +
+
+          '<div class="mt-8 border-t border-sand pt-6">' +
+            '<h2 class="font-display text-xl font-semibold">Opis</h2>' +
+            '<p class="mt-3 text-moss leading-relaxed">' + K.esc(p.desc) + '</p>' +
+          '</div>' +
+          '<div class="mt-6 grid sm:grid-cols-3 gap-3 text-sm">' +
+            '<div class="bg-mint rounded-2xl p-4"><b class="block">Paczkomat</b>12,99 zł, jutro u Ciebie</div>' +
+            '<div class="bg-mint rounded-2xl p-4"><b class="block">Kurier</b>16,99 zł, 1–2 dni</div>' +
+            '<div class="bg-mint rounded-2xl p-4"><b class="block">Od 199 zł</b>dostawa gratis</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    /* ---------- view_item ---------- */
+    K.pushEcommerce('view_item', { value: p.price, items: [K.gaItem(p, 1, listExtra)] });
+
+    /* ---------- Ilość i koszyk ---------- */
+    var qtyInput = document.getElementById('qty');
+    function qty() { var n = parseInt(qtyInput.value, 10); return isNaN(n) ? 1 : Math.min(99, Math.max(1, n)); }
+    document.getElementById('qty-minus').addEventListener('click', function () { qtyInput.value = Math.max(1, qty() - 1); });
+    document.getElementById('qty-plus').addEventListener('click', function () { qtyInput.value = Math.min(99, qty() + 1); });
+    qtyInput.addEventListener('change', function () { qtyInput.value = qty(); });
+
+    function addToCart(n) {
+      K.cart.add(p.id, n);
+      K.trackAddToCart(p, n, listExtra);
+    }
+
+    document.getElementById('add-to-cart-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = qty();
+      addToCart(n);
+      K.addedToast(p, n);
+    });
+
+    document.getElementById('buy-now').addEventListener('click', function () {
+      addToCart(qty());
+      location.href = 'zamowienie.html';
+    });
+
+    document.getElementById('demo-add').addEventListener('click', function () {
+      qtyInput.value = 2;
+      document.getElementById('add-to-cart').click();
+    });
+
+    /* ---------- Produkty powiązane ---------- */
+    var RELATED = { id: 'related_products', name: 'Może Ci się przydać' };
+    var related = K.PRODUCTS.filter(function (x) { return x.id !== p.id; })
+      .sort(function (a, b) { return (b.category === p.category) - (a.category === p.category); })
+      .slice(0, 3);
+    var relGrid = document.getElementById('related-grid');
+    relGrid.innerHTML = related.map(function (x, i) { return K.productCard(x, i, RELATED); }).join('');
+    document.getElementById('related').classList.remove('hidden');
+    K.bindProductGrid(relGrid, RELATED);
+
+    var relSent = false;
+    if ('IntersectionObserver' in window) {
+      var rio = new IntersectionObserver(function (entries) {
+        if (!relSent && entries.some(function (e) { return e.isIntersecting; })) {
+          relSent = true; rio.disconnect();
+          K.trackItemList(related, RELATED);
+        }
+      }, { threshold: 0.25 });
+      rio.observe(relGrid);
+    }
+
+    K.initReveal();
+  })();
+  </script>
+</body>
+</html>

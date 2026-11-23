@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ============================================================ -->
+  <!-- GTM HEAD PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <script> kontenera Google Tag Managera        -->
+  <!-- ============================================================ -->
+
+  <title>Dziękujemy za zamówienie | Kameleon, sklep zoologiczny</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231F6B45%27/%3E%3Ccircle cx=%2720%27 cy=%2722%27 r=%278%27 fill=%27none%27 stroke=%27%23C8E66B%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bg-paper text-ink antialiased pb-20" data-page-type="purchase">
+
+  <!-- ============================================================ -->
+  <!-- GTM BODY PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <noscript> kontenera Google Tag Managera      -->
+  <!-- ============================================================ -->
+
+  <div id="site-header"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-24">
+    <div id="thanks-root"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var K = window.Kameleon;
+    var SENT_KEY = 'kameleon_purchase_sent';
+
+    K.init({ demoButtons: '<button type="button" id="demo-unlock" class="rounded-md bg-lime hover:bg-lime-dark text-ink font-semibold px-3 py-1.5 transition">Zdejmij blokadę i odśwież</button>' });
+
+    var root = document.getElementById('thanks-root');
+    var orderId = new URLSearchParams(location.search).get('order');
+    var order = orderId ? K.local.get('kameleon_orders', {})[orderId] : null;
+
+    if (!order) {
+      root.innerHTML = '<div class="bg-white border border-sand rounded-[28px] p-10 text-center">' +
+        '<h1 class="font-display text-3xl font-bold">Nie znaleźliśmy tego zamówienia</h1>' +
+        '<p class="text-moss/75 mt-3">Zamówienia sklepu demo zapisują się tylko w przeglądarce, w której je złożono.</p>' +
+        '<a href="index.html#produkty" class="inline-block mt-6 rounded-full bg-leaf text-white font-semibold px-6 py-3">Wróć do sklepu</a></div>';
+      document.getElementById('demo-unlock').remove();
+      return;
+    }
+
+    /* ---------- purchase (tylko raz na zamówienie) ---------- */
+    var sent = K.local.get(SENT_KEY, []);
+    var duplicate = sent.indexOf(order.id) !== -1;
+
+    if (!duplicate) {
+      K.pushEcommerce('purchase', Object.assign({
+        transaction_id: order.id,
+        value: order.value,
+        tax: order.tax,
+        shipping: order.shipping,
+        items: order.items
+      }, order.coupon ? { coupon: order.coupon } : {}), Object.assign({
+        payment_type: order.payment_method,
+        shipping_tier: order.shipping_method,
+        // Dane do konwersji rozszerzonych (Google) i Advanced Matching (Meta).
+        user_data: {
+          email: order.customer.email,
+          phone_number: order.customer.phone,
+          address: {
+            first_name: order.customer.first_name,
+            last_name: order.customer.last_name,
+            street: order.customer.street,
+            postal_code: order.customer.postal_code,
+            city: order.customer.city,
+            country: 'PL'
+          }
+        },
+        newsletter_optin: order.newsletter_optin
+      }, order.attribution));
+      sent.push(order.id);
+      K.local.set(SENT_KEY, sent);
+    }
+
+    /* ---------- Widok ---------- */
+    var c = order.customer;
+    var pay = {
+      blik: 'Kod BLIK zatwierdzony. Płatność przyjęta.',
+      karta: 'Płatność kartą przyjęta.',
+      przelew: 'Przelew zaksięgowany przez operatora płatności.',
+      pobranie: 'Zapłacisz kurierowi lub przy odbiorze w sklepie.'
+    }[order.payment_method];
+
+    root.innerHTML =
+      '<div class="text-center">' +
+        '<div class="w-20 h-20 mx-auto rounded-full bg-lime grid place-items-center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#14231C" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+        '<p class="mt-6 text-leaf font-semibold">Zamówienie ' + K.esc(order.id) + '</p>' +
+        '<h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight mt-2">Dziękujemy, ' + K.esc(c.first_name) + '!</h1>' +
+        '<p class="text-lg text-moss mt-4 max-w-xl mx-auto">' + pay + ' Potwierdzenie wysłaliśmy na ' + K.esc(c.email) + '. ' +
+          (order.shipping_method === 'odbior' ? 'Napiszemy, gdy paczka będzie gotowa do odbioru.' : 'Numer przesyłki dostaniesz SMS-em.') + '</p>' +
+      '</div>' +
+
+      '<div class="mt-10 rounded-2xl px-5 py-4 text-sm ' + (duplicate ? 'bg-coral/10 border border-coral/30' : 'bg-mint border border-mint-dark') + '">' +
+        (duplicate
+          ? '<b>purchase nie został wysłany ponownie.</b> To zamówienie już raz trafiło do dataLayer. Tak sklep chroni się przed podwójną konwersją po odświeżeniu strony. Przycisk „Zdejmij blokadę i odśwież” na dole wysyła je jeszcze raz.'
+          : '<b>Zdarzenie purchase wysłane do dataLayer.</b> Odśwież stronę: drugi raz się nie wyśle. Szczegóły w „Podgląd dataLayer” na dole.') +
+      '</div>' +
+
+      '<div class="mt-6 bg-white border border-sand rounded-[28px] p-6 sm:p-8">' +
+        '<ul class="divide-y divide-sand">' +
+          order.lines.map(function (l) {
+            var p = K.getProduct(l.id);
+            return '<li class="flex gap-4 items-center py-3"><img src="' + p.img + '" alt="" class="w-16 h-16 rounded-xl object-cover bg-mint shrink-0">' +
+              '<span class="flex-1 min-w-0">' + K.esc(p.name) + '<span class="block text-sm text-moss/60">' + l.qty + ' × ' + K.fmt(p.price) + '</span></span>' +
+              '<b class="whitespace-nowrap">' + K.fmt(p.price * l.qty) + '</b></li>';
+          }).join('') +
+        '</ul>' +
+        '<dl class="mt-4 pt-4 border-t border-sand space-y-2 text-[15px]">' +
+          '<div class="flex justify-between"><dt class="text-moss/70">Produkty</dt><dd>' + K.fmt(order.subtotal) + '</dd></div>' +
+          (order.discount ? '<div class="flex justify-between text-leaf"><dt>Rabat ' + order.coupon + '</dt><dd>−' + K.fmt(order.discount) + '</dd></div>' : '') +
+          '<div class="flex justify-between"><dt class="text-moss/70">Dostawa: ' + K.SHIPPING[order.shipping_method].label + '</dt><dd>' + (order.shipping ? K.fmt(order.shipping) : 'gratis') + '</dd></div>' +
+          '<div class="flex justify-between"><dt class="text-moss/70">Płatność</dt><dd>' + K.PAYMENTS[order.payment_method] + '</dd></div>' +
+          '<div class="flex justify-between text-xl font-bold pt-2"><dt>Razem</dt><dd class="font-display">' + K.fmt(order.total) + '</dd></div>' +
+        '</dl>' +
+        '<p class="mt-5 text-sm text-moss/70">Adres: ' + K.esc(c.first_name + ' ' + c.last_name + ', ' + c.street + ', ' + c.postal_code + ' ' + c.city) + '</p>' +
+      '</div>' +
+
+      '<div class="text-center mt-10"><a href="index.html" class="inline-flex items-center gap-2 rounded-full bg-leaf hover:bg-leaf-dark text-white font-semibold px-7 py-3.5 transition">Wróć do sklepu <span aria-hidden="true">→</span></a></div>';
+
+    document.getElementById('demo-unlock').addEventListener('click', function () {
+      K.local.set(SENT_KEY, K.local.get(SENT_KEY, []).filter(function (id) { return id !== order.id; }));
+      location.reload();
+    });
+  })();
+  </script>
+</body>
+</html>

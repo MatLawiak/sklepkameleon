@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ============================================================ -->
+  <!-- GTM HEAD PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <script> kontenera Google Tag Managera        -->
+  <!-- ============================================================ -->
+
+  <title>Koszyk | Kameleon, sklep zoologiczny</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231F6B45%27/%3E%3Ccircle cx=%2720%27 cy=%2722%27 r=%278%27 fill=%27none%27 stroke=%27%23C8E66B%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bg-paper text-ink antialiased pb-20" data-page-type="cart">
+
+  <!-- ============================================================ -->
+  <!-- GTM BODY PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <noscript> kontenera Google Tag Managera      -->
+  <!-- ============================================================ -->
+
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24">
+    <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight">Koszyk</h1>
+    <div id="cart-root" class="mt-8"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var K = window.Kameleon;
+    var root = document.getElementById('cart-root');
+
+    K.init({
+      onCartCleared: render,
+      demoButtons: '<button type="button" id="demo-fill-cart" class="rounded-md bg-lime hover:bg-lime-dark text-ink font-semibold px-3 py-1.5 transition">Dodaj przykładowe produkty</button>'
+    });
+
+    function freeShippingBar(t) {
+      var left = K.round(K.FREE_SHIPPING_FROM - t.value);
+      var pct = Math.min(100, Math.round(t.value / K.FREE_SHIPPING_FROM * 100));
+      return '<div class="bg-white border border-sand rounded-2xl p-4 text-sm">' +
+        (left > 0
+          ? 'Do darmowej dostawy brakuje <b>' + K.fmt(left) + '</b>'
+          : '<b class="text-leaf">Masz darmową dostawę</b> paczkomatem i kurierem') +
+        '<div class="h-2 bg-mint rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-leaf rounded-full transition-all" style="width:' + pct + '%"></div></div></div>';
+    }
+
+    function render() {
+      var t = K.totals();
+      if (!t.lines.length) {
+        root.innerHTML = '<div class="bg-white border border-sand rounded-[28px] p-10 sm:p-14 text-center">' +
+          '<p class="text-5xl" aria-hidden="true">🦎</p>' +
+          '<h2 class="font-display text-3xl font-bold mt-4">Koszyk jest pusty</h2>' +
+          '<p class="text-moss/75 mt-2">Nawet kameleon nie znalazł tu nic do wtopienia się w tło.</p>' +
+          '<a href="index.html#produkty" class="inline-block mt-7 rounded-full bg-leaf hover:bg-leaf-dark text-white font-semibold px-7 py-3.5 transition">Wróć do produktów</a></div>';
+        return;
+      }
+
+      var rows = t.lines.map(function (l) {
+        var p = K.getProduct(l.id);
+        return '<li class="cart-line flex gap-4 sm:gap-5 py-5 border-b border-sand last:border-0" data-item-id="' + p.id + '">' +
+          '<a href="produkt.html?id=' + p.slug + '" class="shrink-0"><img src="' + p.img + '" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover bg-mint"></a>' +
+          '<div class="flex-1 min-w-0 flex flex-col">' +
+            '<div class="flex justify-between gap-3">' +
+              '<div class="min-w-0"><p class="text-xs font-semibold text-leaf uppercase tracking-wide">' + p.category + '</p>' +
+              '<a href="produkt.html?id=' + p.slug + '" class="font-semibold leading-snug hover:text-leaf">' + K.esc(p.name) + '</a></div>' +
+              '<p class="font-display font-bold text-lg whitespace-nowrap">' + K.fmt(p.price * l.qty) + '</p>' +
+            '</div>' +
+            '<div class="mt-auto pt-3 flex items-center justify-between gap-3">' +
+              '<div class="flex items-center bg-paper border border-sand rounded-xl">' +
+                '<button type="button" class="qty-btn w-10 h-10" data-delta="-1" aria-label="Mniej">−</button>' +
+                '<span class="w-8 text-center font-semibold">' + l.qty + '</span>' +
+                '<button type="button" class="qty-btn w-10 h-10" data-delta="1" aria-label="Więcej">+</button>' +
+              '</div>' +
+              '<button type="button" class="remove-from-cart text-sm text-moss/70 hover:text-coral underline underline-offset-2">Usuń</button>' +
+            '</div>' +
+          '</div></li>';
+      }).join('');
+
+      root.innerHTML =
+        '<div class="grid lg:grid-cols-12 gap-8 items-start">' +
+          '<div class="lg:col-span-8">' +
+            freeShippingBar(t) +
+            '<ul id="cart-lines" class="bg-white border border-sand rounded-[24px] px-5 sm:px-7 mt-4">' + rows + '</ul>' +
+            '<a href="index.html#produkty" class="inline-block mt-5 text-sm font-semibold text-leaf hover:underline">← Kontynuuj zakupy</a>' +
+          '</div>' +
+          '<aside class="lg:col-span-4 lg:sticky lg:top-24 bg-ink text-paper rounded-[28px] p-6 sm:p-7">' +
+            '<h2 class="font-display text-2xl font-bold">Podsumowanie</h2>' +
+            '<form id="coupon-form" class="mt-5 flex gap-2" novalidate>' +
+              '<input id="coupon" name="coupon" class="field !bg-moss !border-white/15 !text-paper placeholder:text-paper/40 uppercase" placeholder="Kod rabatowy" value="' + (t.coupon || '') + '" aria-label="Kod rabatowy">' +
+              '<button type="submit" id="coupon-apply" class="rounded-xl bg-white/10 hover:bg-white/20 px-4 font-semibold text-sm">Użyj</button>' +
+            '</form>' +
+            '<p id="coupon-msg" class="text-xs mt-2 ' + (t.coupon ? 'text-lime' : 'text-paper/50') + '">' + (t.coupon ? 'Kod ' + t.coupon + ' aktywny: -10% na produkty' : 'Podpowiedź: KAMELEON10') + '</p>' +
+            '<dl class="mt-6 space-y-2.5 text-[15px]">' +
+              '<div class="flex justify-between"><dt class="text-paper/70">Produkty</dt><dd>' + K.fmt(t.subtotal) + '</dd></div>' +
+              (t.discount ? '<div class="flex justify-between text-lime"><dt>Rabat ' + t.coupon + '</dt><dd>−' + K.fmt(t.discount) + '</dd></div>' : '') +
+              '<div class="flex justify-between"><dt class="text-paper/70">Dostawa</dt><dd class="text-paper/70">' + (t.value >= K.FREE_SHIPPING_FROM ? 'gratis' : 'od 0 zł') + '</dd></div>' +
+              '<div class="flex justify-between border-t border-white/15 pt-3 mt-3 text-lg font-bold"><dt>Razem</dt><dd class="font-display">' + K.fmt(t.value) + '</dd></div>' +
+            '</dl>' +
+            (t.coupon ? '<button type="button" id="coupon-remove" class="text-xs text-paper/60 underline mt-2">Usuń kod</button>' : '') +
+            '<a href="zamowienie.html" id="checkout-btn" class="mt-6 flex justify-center items-center gap-2 rounded-2xl bg-lime hover:bg-lime-dark text-ink font-bold text-[17px] py-4 transition">Przejdź do kasy <span aria-hidden="true">→</span></a>' +
+            '<p class="text-xs text-paper/50 mt-3 text-center">BLIK, karta, szybki przelew lub przy odbiorze</p>' +
+          '</aside>' +
+        '</div>';
+    }
+
+    render();
+
+    /* ---------- view_cart ---------- */
+    var t0 = K.totals();
+    if (t0.lines.length) {
+      K.pushEcommerce('view_cart', { value: t0.value, items: K.cartItems() });
+    }
+
+    /* ---------- Zmiany ilości, usuwanie, kupon ---------- */
+    root.addEventListener('click', function (e) {
+      var line = e.target.closest('.cart-line');
+      if (line) {
+        var p = K.getProduct(line.dataset.itemId);
+        var current = K.cart.qtyOf(p.id);
+        var btn = e.target.closest('.qty-btn');
+        if (btn) {
+          var delta = Number(btn.dataset.delta);
+          if (delta > 0) { K.cart.setQty(p.id, current + 1); K.trackAddToCart(p, 1); }
+          else { K.cart.setQty(p.id, current - 1); K.trackRemoveFromCart(p, 1); }
+          render();
+          return;
+        }
+        if (e.target.closest('.remove-from-cart')) {
+          K.cart.setQty(p.id, 0);
+          K.trackRemoveFromCart(p, current);
+          render();
+          return;
+        }
+      }
+      if (e.target.id === 'coupon-remove') { K.cart.setCoupon(null); render(); }
+    });
+
+    root.addEventListener('submit', function (e) {
+      if (e.target.id !== 'coupon-form') return;
+      e.preventDefault();
+      var code = document.getElementById('coupon').value.trim().toUpperCase();
+      if (K.COUPONS[code]) {
+        K.cart.setCoupon(code);
+        K.push({ event: 'coupon_applied', coupon: code });
+        render();
+      } else {
+        var msg = document.getElementById('coupon-msg');
+        msg.textContent = code ? 'Nie znamy kodu „' + code + '”. Spróbuj KAMELEON10.' : 'Wpisz kod rabatowy.';
+        msg.className = 'text-xs mt-2 text-coral';
+      }
+    });
+
+    document.getElementById('demo-fill-cart').addEventListener('click', function () {
+      [['KAM-TER-001', 1], ['KAM-TER-002', 2]].forEach(function (x) {
+        var p = K.getProduct(x[0]);
+        K.cart.add(p.id, x[1]);
+        K.trackAddToCart(p, x[1]);
+      });
+      render();
+    });
+  })();
+  </script>
+</body>
+</html>

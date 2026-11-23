@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ============================================================ -->
+  <!-- GTM HEAD PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <script> kontenera Google Tag Managera        -->
+  <!-- ============================================================ -->
+
+  <title>Zamówienie | Kameleon, sklep zoologiczny</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231F6B45%27/%3E%3Ccircle cx=%2720%27 cy=%2722%27 r=%278%27 fill=%27none%27 stroke=%27%23C8E66B%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bg-paper text-ink antialiased pb-20" data-page-type="checkout">
+
+  <!-- ============================================================ -->
+  <!-- GTM BODY PLACEHOLDER                                          -->
+  <!-- Wklej tutaj kod <noscript> kontenera Google Tag Managera      -->
+  <!-- ============================================================ -->
+
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-24">
+    <ol class="flex items-center gap-2 text-sm text-moss/70" aria-label="Kroki zamówienia">
+      <li><a href="koszyk.html" class="hover:text-leaf">1. Koszyk</a></li><li aria-hidden="true">→</li>
+      <li class="font-semibold text-ink">2. Dane i dostawa</li><li aria-hidden="true">→</li>
+      <li>3. Potwierdzenie</li>
+    </ol>
+    <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight mt-3">Zamówienie</h1>
+
+    <div id="empty" class="hidden mt-8 bg-white border border-sand rounded-[28px] p-10 text-center">
+      <h2 class="font-display text-3xl font-bold">Koszyk jest pusty</h2>
+      <p class="text-moss/75 mt-2">Dodaj coś do koszyka, żeby złożyć zamówienie.</p>
+      <a href="index.html#produkty" class="inline-block mt-6 rounded-full bg-leaf text-white font-semibold px-6 py-3">Wróć do produktów</a>
+    </div>
+
+    <div id="checkout" class="hidden grid lg:grid-cols-12 gap-8 items-start mt-8">
+      <form id="checkout-form" name="checkout_form" data-form-type="checkout" class="lg:col-span-7 space-y-6" novalidate>
+
+        <fieldset id="checkout-card" class="bg-white border border-sand rounded-[24px] p-6 sm:p-7">
+          <legend class="font-display text-2xl font-bold float-left w-full mb-5">Dane kontaktowe</legend>
+          <div class="grid sm:grid-cols-2 gap-4 clear-both">
+            <div>
+              <label for="o-email" class="label">E-mail</label>
+              <input id="o-email" name="email" type="email" class="field" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="o-phone" class="label">Telefon</label>
+              <input id="o-phone" name="phone" type="tel" class="field" autocomplete="tel" pattern="[0-9\s+\-\(\)]{9,}" required>
+            </div>
+            <div>
+              <label for="o-first" class="label">Imię</label>
+              <input id="o-first" name="first_name" type="text" class="field" autocomplete="given-name" required>
+            </div>
+            <div>
+              <label for="o-last" class="label">Nazwisko</label>
+              <input id="o-last" name="last_name" type="text" class="field" autocomplete="family-name" required>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="o-street" class="label">Ulica i numer</label>
+              <input id="o-street" name="street" type="text" class="field" autocomplete="street-address" required>
+            </div>
+            <div>
+              <label for="o-zip" class="label">Kod pocztowy</label>
+              <input id="o-zip" name="postal_code" type="text" class="field" autocomplete="postal-code" pattern="[0-9]{2}-[0-9]{3}" placeholder="00-000" required>
+            </div>
+            <div>
+              <label for="o-city" class="label">Miasto</label>
+              <input id="o-city" name="city" type="text" class="field" autocomplete="address-level2" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="bg-white border border-sand rounded-[24px] p-6 sm:p-7">
+          <legend class="font-display text-2xl font-bold float-left w-full mb-5">Dostawa</legend>
+          <div id="shipping-options" class="grid gap-2.5 clear-both"></div>
+        </fieldset>
+
+        <fieldset class="bg-white border border-sand rounded-[24px] p-6 sm:p-7">
+          <legend class="font-display text-2xl font-bold float-left w-full mb-5">Płatność</legend>
+          <div id="payment-options" class="grid sm:grid-cols-2 gap-2.5 clear-both"></div>
+        </fieldset>
+
+        <div class="bg-white border border-sand rounded-[24px] p-6 sm:p-7 space-y-3">
+          <label class="flex items-start gap-3 text-sm text-moss leading-relaxed cursor-pointer">
+            <input name="terms_consent" type="checkbox" value="yes" class="mt-0.5 w-4 h-4 accent-[#1F6B45] shrink-0" required>
+            <span>Akceptuję regulamin sklepu i <a href="#polityka" class="underline">politykę prywatności</a>. <span class="text-coral">*</span></span>
+          </label>
+          <label class="flex items-start gap-3 text-sm text-moss leading-relaxed cursor-pointer">
+            <input name="newsletter_optin" type="checkbox" value="yes" class="mt-0.5 w-4 h-4 accent-[#1F6B45] shrink-0">
+            <span>Zapisz mnie do newslettera (promocje i porady raz w tygodniu).</span>
+          </label>
+        </div>
+
+        <!-- Ukryte pola atrybucji (wypełniane automatycznie z URL / sessionStorage) -->
+        <input type="hidden" name="utm_source">
+        <input type="hidden" name="utm_medium">
+        <input type="hidden" name="utm_campaign">
+        <input type="hidden" name="utm_content">
+        <input type="hidden" name="utm_term">
+        <input type="hidden" name="gclid">
+        <input type="hidden" name="fbclid">
+
+        <p class="form-error hidden text-sm text-coral font-medium">Uzupełnij dane, wybierz dostawę i płatność, zaakceptuj regulamin.</p>
+      </form>
+
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 bg-ink text-paper rounded-[28px] p-6 sm:p-7">
+        <h2 class="font-display text-2xl font-bold">Twoje zamówienie</h2>
+        <ul id="summary-lines" class="mt-5 space-y-3"></ul>
+        <dl id="summary-totals" class="mt-6 space-y-2.5 text-[15px] border-t border-white/15 pt-5"></dl>
+        <button type="submit" form="checkout-form" id="place-order" class="mt-6 w-full rounded-2xl bg-lime hover:bg-lime-dark text-ink font-bold text-[17px] py-4 transition">Zamawiam i płacę</button>
+        <p class="text-xs text-paper/50 mt-3 text-center">To sklep demonstracyjny. Nic nie zapłacisz, a zamówienie zostanie tylko w tej przeglądarce.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var K = window.Kameleon;
+
+    K.init({
+      onCartCleared: function () { location.reload(); },
+      demoButtons: '<button type="button" id="demo-fill" class="rounded-md bg-lime hover:bg-lime-dark text-ink font-semibold px-3 py-1.5 transition">Wypełnij testowymi danymi</button>'
+    });
+
+    var t0 = K.totals();
+    if (!t0.lines.length) {
+      document.getElementById('empty').classList.remove('hidden');
+      document.getElementById('demo-fill').remove();
+      return;
+    }
+    document.getElementById('checkout').classList.remove('hidden');
+
+    var form = document.getElementById('checkout-form');
+
+    /* ---------- Opcje dostawy i płatności ---------- */
+    document.getElementById('shipping-options').innerHTML = Object.keys(K.SHIPPING).map(function (key) {
+      var s = K.SHIPPING[key];
+      var free = s.price > 0 && t0.value >= K.FREE_SHIPPING_FROM;
+      return '<label class="choice"><input type="radio" name="shipping_method" value="' + key + '" required>' +
+        '<span class="flex-1"><b class="block">' + s.label + '</b><span class="text-sm text-moss/70">' + s.note + '</span></span>' +
+        '<span class="font-semibold whitespace-nowrap">' + (s.price === 0 || free ? 'gratis' : K.fmt(s.price)) + '</span></label>';
+    }).join('');
+
+    document.getElementById('payment-options').innerHTML = Object.keys(K.PAYMENTS).map(function (key) {
+      return '<label class="choice"><input type="radio" name="payment_method" value="' + key + '" required><b>' + K.PAYMENTS[key] + '</b></label>';
+    }).join('');
+
+    function shippingKey() { var r = form.querySelector('input[name="shipping_method"]:checked'); return r ? r.value : null; }
+    function paymentKey() { var r = form.querySelector('input[name="payment_method"]:checked'); return r ? r.value : null; }
+
+    /* ---------- Podsumowanie ---------- */
+    function renderSummary() {
+      var t = K.totals(shippingKey());
+      document.getElementById('summary-lines').innerHTML = t.lines.map(function (l) {
+        var p = K.getProduct(l.id);
+        return '<li class="flex gap-3 items-center"><img src="' + p.img + '" alt="" class="w-14 h-14 rounded-xl object-cover bg-mint shrink-0">' +
+          '<span class="flex-1 min-w-0 text-sm leading-snug">' + K.esc(p.name) + '<span class="block text-paper/55">' + l.qty + ' × ' + K.fmt(p.price) + '</span></span>' +
+          '<span class="font-semibold whitespace-nowrap">' + K.fmt(p.price * l.qty) + '</span></li>';
+      }).join('');
+      document.getElementById('summary-totals').innerHTML =
+        '<div class="flex justify-between"><dt class="text-paper/70">Produkty</dt><dd>' + K.fmt(t.subtotal) + '</dd></div>' +
+        (t.discount ? '<div class="flex justify-between text-lime"><dt>Rabat ' + t.coupon + '</dt><dd>−' + K.fmt(t.discount) + '</dd></div>' : '') +
+        '<div class="flex justify-between"><dt class="text-paper/70">Dostawa</dt><dd>' + (shippingKey() ? (t.shipping ? K.fmt(t.shipping) : 'gratis') : 'wybierz') + '</dd></div>' +
+        '<div class="flex justify-between border-t border-white/15 pt-3 mt-3 text-lg font-bold"><dt>Do zapłaty</dt><dd class="font-display">' + K.fmt(t.total) + '</dd></div>' +
+        '<p class="text-xs text-paper/45">w tym VAT ' + K.fmt(t.tax) + '</p>';
+    }
+    renderSummary();
+
+    /* ---------- begin_checkout ---------- */
+    K.pushEcommerce('begin_checkout', Object.assign(
+      { value: t0.value, items: K.cartItems() },
+      t0.coupon ? { coupon: t0.coupon } : {}
+    ));
+
+    /* ---------- add_shipping_info / add_payment_info ---------- */
+    form.addEventListener('change', function (e) {
+      var t = K.totals(shippingKey());
+      var base = Object.assign({ value: t.value, items: K.cartItems() }, t.coupon ? { coupon: t.coupon } : {});
+      if (e.target.name === 'shipping_method') {
+        renderSummary();
+        K.pushEcommerce('add_shipping_info', Object.assign({ shipping_tier: e.target.value }, base));
+      }
+      if (e.target.name === 'payment_method') {
+        K.pushEcommerce('add_payment_info', Object.assign({ payment_type: e.target.value }, base));
+      }
+    });
+
+    /* ---------- Złożenie zamówienia ---------- */
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ok = form.checkValidity();
+      form.querySelector('.form-error').classList.toggle('hidden', ok);
+      if (!ok) { var bad = form.querySelector(':invalid'); if (bad) bad.focus(); return; }
+
+      var t = K.totals(shippingKey());
+      var d = new Date();
+      var orderId = 'KAM-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') +
+        '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+
+      var order = {
+        id: orderId,
+        created_at: d.toISOString(),
+        lines: t.lines,
+        items: K.cartItems(),
+        subtotal: t.subtotal,
+        coupon: t.coupon,
+        discount: t.discount,
+        value: t.value,
+        shipping: t.shipping,
+        tax: t.tax,
+        total: t.total,
+        shipping_method: shippingKey(),
+        payment_method: paymentKey(),
+        newsletter_optin: form.elements['newsletter_optin'].checked,
+        customer: {
+          email: form.elements['email'].value.trim(),
+          phone: form.elements['phone'].value.trim(),
+          first_name: form.elements['first_name'].value.trim(),
+          last_name: form.elements['last_name'].value.trim(),
+          street: form.elements['street'].value.trim(),
+          postal_code: form.elements['postal_code'].value.trim(),
+          city: form.elements['city'].value.trim()
+        },
+        attribution: K.attributionPayload()
+      };
+
+      var orders = K.local.get('kameleon_orders', {});
+      orders[orderId] = order;
+      K.local.set('kameleon_orders', orders);
+      K.cart.clear();
+
+      // purchase wysyła dopiero strona podziękowania.
+      location.href = 'dziekujemy.html?order=' + encodeURIComponent(orderId);
+    });
+
+    /* ---------- „Wypełnij testowymi danymi” ---------- */
+    document.getElementById('demo-fill').addEventListener('click', function () {
+      var set = function (n, v) { form.elements[n].value = v; };
+      set('email', 'jan.kowalski@example.com');
+      set('phone', '+48 500 600 700');
+      set('first_name', 'Jan');
+      set('last_name', 'Kowalski');
+      set('street', 'ul. Testowa 5/12');
+      set('postal_code', '60-101');
+      set('city', 'Poznań');
+      form.elements['terms_consent'].checked = true;
+      form.querySelector('.form-error').classList.add('hidden');
+      // Dostawę i płatność wybierz sam: każda zmiana wysyła add_shipping_info / add_payment_info.
+      var card = document.getElementById('checkout-card');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      K.toast('<p class="font-semibold">Dane wpisane</p><p class="text-moss/70 mt-1">Dostawę i płatność kliknij sam, żeby zobaczyć add_shipping_info i add_payment_info.</p>');
+    });
+  })();
+  </script>
+</body>
+</html>
